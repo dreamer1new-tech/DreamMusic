@@ -130,6 +130,8 @@ footer{margin-top:auto;text-align:center;font-size:.72rem;color:var(--muted);opa
 #pPrev{width:96px;height:96px;border-radius:28px;font-size:2.4rem;cursor:pointer}
 .ta{width:100%;min-height:96px;border-radius:14px;border:1px solid var(--line);background:var(--in);color:var(--ink);padding:10px;font:inherit;font-size:.72rem;direction:ltr;resize:none;word-break:break-all}
 #mS{min-height:1.2em;text-align:center}
+#lyrBox{position:relative;max-height:176px;overflow:auto;text-align:center;line-height:2.1;padding:6px 4px;border-radius:14px;background:var(--li);scroll-behavior:smooth}
+.ln{color:var(--muted);transition:color .2s,font-size .2s}.ln.on{color:var(--ink);font-weight:700;font-size:1.08rem}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}#sw span{opacity:1}}
 </style>
 </head>
@@ -212,6 +214,7 @@ footer{margin-top:auto;text-align:center;font-size:.72rem;color:var(--muted);opa
         <button id="next" aria-label="بعدی"></button>
       </div>
       <button class="ghost hidden" id="lyr"><svg class="st" viewBox="0 0 24 24"><path d="M4 6h10M4 11h6M4 16h5"/><circle cx="16" cy="14" r="3.5"/><path d="M18.6 16.6L21 19"/></svg>متن آهنگ</button>
+      <div id="lyrBox" class="hidden"></div>
     </div>
     <div class="card">
       <div class="hd"><span>پلی‌لیست مشترک</span><small class="chip" id="cnt"></small></div>
@@ -222,6 +225,7 @@ footer{margin-top:auto;text-align:center;font-size:.72rem;color:var(--muted);opa
   </div>
 
   <div id="tChat" class="card hidden">
+    <div id="cst" class="chip" style="text-align:center"></div>
     <div id="msgs"></div>
     <div class="send"><input type="text" id="cIn" maxlength="300" placeholder="پیام…" autocomplete="off"><button class="main" id="cSend" style="min-width:64px">ارسال</button></div>
   </div>
@@ -232,14 +236,13 @@ footer{margin-top:auto;text-align:center;font-size:.72rem;color:var(--muted);opa
 
 <div id="help" class="modal hidden"><div class="sheet">
   <h2>راهنما</h2>
-  <details open><summary>طرز کار برنامه</summary><p>۱) اسم و عکس پروفایلت رو انتخاب کن.<br>۲) از «اتاق جدید» یه اتاق بساز یا با کد وارد اتاق دوستت شو. اتاق‌ها توی صفحه‌ی اصلی ذخیره می‌مونن و دفعه‌ی بعد بدون کد وارد می‌شی.<br>۳) توی اتاق «افزودن آهنگ» رو بزن و آهنگ‌های گوشی‌ت رو انتخاب کن.<br>۴) هر آهنگی رو لمس کنی برای همه‌ی اعضا پخش می‌شه. توقف، جلو و عقب بردن برای همه اعمال می‌شه.<br>۵) توی تب «گفت‌وگو» با بقیه چت کن. هر اتاق حداکثر ۴ نفر ظرفیت داره.<br>۶) دکمه‌ی «متن آهنگ» متن رو از اینترنت پیدا می‌کنه (برای همه‌ی آهنگ‌ها موجود نیست).<br>۷) با قلب کنار هر آهنگ، اون رو به «مورد علاقه‌ها» اضافه کن (دکمه‌ی قلب کنار تب‌ها). با فلش پایین‌رو‌نده هم آهنگ روی گوشیت ذخیره می‌شه.</p></details>
+  <details open><summary>طرز کار برنامه</summary><p>۱) اسم و عکس پروفایلت رو انتخاب کن.<br>۲) از «اتاق جدید» یه اتاق بساز یا با کد وارد اتاق دوستت شو. اتاق‌ها توی صفحه‌ی اصلی ذخیره می‌مونن و دفعه‌ی بعد بدون کد وارد می‌شی.<br>۳) توی اتاق «افزودن آهنگ» رو بزن و آهنگ‌های گوشی‌ت رو انتخاب کن.<br>۴) هر آهنگی رو لمس کنی برای همه‌ی اعضا پخش می‌شه. توقف، جلو و عقب بردن برای همه اعمال می‌شه.<br>۵) توی تب «گفت‌وگو» با بقیه چت کن. هر اتاق حداکثر ۴ نفر ظرفیت داره.<br>۶) دکمه‌ی «متن آهنگ» متن رو از اینترنت پیدا می‌کنه ؛ اگه متن هم‌زمان موجود باشه، خط‌به‌خط با آهنگ هایلایت می‌شه (برای همه‌ی آهنگ‌ها موجود نیست).<br>۷) با قلب کنار هر آهنگ، اون رو به «مورد علاقه‌ها» اضافه کن (دکمه‌ی قلب کنار تب‌ها). با فلش پایین‌رو‌نده هم آهنگ روی گوشیت ذخیره می‌شه.</p></details>
   <details><summary>نکته‌های مهم</summary><p>• برنامه مستقیم بین گوشی‌ها کار می‌کنه، پس سازنده‌ی اتاق باید برنامه رو باز داشته باشه تا بقیه وصل بشن.<br>• آهنگ‌هایی که اضافه می‌کنی داخل خود برنامه ذخیره می‌شن (یه کپی روی گوشی که فضا می‌گیره) و دفعه‌ی بعد خودشون میان. با آیکون سطل حذفشون کن. موقع پخش، آهنگ برای بقیه فرستاده می‌شه.<br>• برای انتخاب چند آهنگ، انگشتت رو روی اولین آهنگ نگه دار و بقیه رو لمس کن.</p></details>
   <details><summary>حالت دستی (بدون سرور و وی‌پی‌ان)</summary><p>۱) موقع ساخت اتاق «دستی» رو انتخاب کن. توی اتاق دکمه‌ی + رو بزن تا یه متن دعوت‌نامه ساخته بشه.<br>۲) متن رو با هر پیام‌رسانی (ایتا، بله، پیامک…) برای دوستت بفرست.<br>۳) دوستت توی «اتاق جدید» گزینه‌ی «ورود با دعوت‌نامه» رو می‌زنه، متن رو می‌چسبونه و یه متن جواب می‌گیره.<br>۴) جواب رو برای تو می‌فرسته، تو توی همون پنجره می‌چسبونی و «اتصال» رو می‌زنی.<br>بهتره هر دو روی یه وای‌فای یا هات‌اسپات باشید. روی اینترنت موبایل‌های جدا ممکنه وصل نشه. اتاق دستی هر بار باید دوباره وصل بشه، ولی اتاق و چتش ذخیره می‌مونه.</p></details>
   <details><summary>رفع مشکلات رایج</summary><p>• <b>وصل نمی‌شه:</b> مطمئن شو سازنده‌ی اتاق آنلاینه و VPN روشنه. برنامه خودش دوباره تلاش می‌کنه؛ اگه نشد، برنامه رو ببند و باز کن.<br>• <b>آهنگ شروع نمی‌شه:</b> صبر کن «در حال دریافت» تموم بشه. اگه گیر کرد، دوباره آهنگ رو لمس کن.<br>• <b>پیام «اتاق روی دستگاه دیگه بازه»:</b> تب‌ها یا گوشی‌های دیگه‌ای که اتاق رو باز کردن ببند.<br>• <b>اتاق پره:</b> هر اتاق فقط ۴ نفر می‌پذیره.<br>• <b>پخش توی پس‌زمینه قطع می‌شه:</b> از تنظیمات گوشی، محدودیت باتری مرورگر رو بردار.<br>• <b>ظاهر برنامه عوض نشده:</b> مرورگر رو کامل ببند و دوباره باز کن.</p></details>
   <p>برای ارتباط، پیشنهاد، گزارش مشکل یا همکاری به این ایمیل پیام بدید:<br><a href="mailto:dreamer1new@gmail.com" dir="ltr">dreamer1new@gmail.com</a></p>
   <button class="main" id="helpX">بستن</button>
 </div></div>
-<div id="lyrM" class="modal hidden"><div class="sheet"><h2 id="lyrT"></h2><pre id="lyrB"></pre><div id="lyrS"></div><button class="main" id="lyrX">بستن</button></div></div>
 <div id="manM" class="modal hidden"><div class="sheet">
   <h2 id="mT"></h2><p id="mP"></p>
   <textarea id="mOut" class="ta" readonly></textarea>
@@ -281,7 +284,8 @@ let room = null, peer = null, hostConn = null, isHost = false, gen = 0, left = t
 const conns = new Map(), localFiles = new Map(), blobUrls = new Map(), sending = new Set();
 let members = [], tracksBy = {}, inbox = {}, cur = null, tok = null, readySet = new Set(), started = false, n = 0, chat = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const status = t => $('status').textContent = t || '';
+const status = t => { $('status').textContent = t || ''; if (typeof updNet === 'function') updNet(); };
+const stq = t => { if (!room || room.mode !== 'manual') status(t); };
 const rid = () => Math.random().toString(36).slice(2, 10);
 const fmt = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0') : '0:00';
 const digits = s => s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -363,21 +367,20 @@ $('goRoom').onclick = () => {
 /* ---------- ورود به اتاق و شبکه ---------- */
 function leaveNet(){ gen++; left = true; try { peer && peer.destroy(); } catch(e){} try { conns.forEach(c => c.close && c.close()); hostConn && hostConn.close && hostConn.close(); } catch(e){} peer = null; hostConn = null; conns.clear(); a.pause(); }
 function enterRoom(r, pre){
-  leaveNet(); room = r; isHost = !!r.host; left = false; tries = 0;
-  blobUrls.forEach(u => URL.revokeObjectURL(u));
-  localFiles.clear(); blobUrls.clear(); mineKeys.clear(); sending.clear(); inbox = {}; tracksBy = {}; n = 0; cur = null; tok = null; started = false;
+  leaveNet(); room = r; isHost = !!r.host; left = false; tries = 0; sv('dm-last', r.id);
+  localFiles.clear(); blobUrls.clear(); mineKeys.clear(); sending.clear(); inbox = {}; pend = null; pp = {}; outbox.length = 0; hostTries = 0; tracksBy = {}; n = 0; cur = null; tok = null; started = false;
   members = [{uid: me.uid, name: me.name, color: me.color, photo: me.photo}];
   chat = ld('dm-chat-' + r.id, []);
   a.removeAttribute('src'); $('now').textContent = 'آهنگی انتخاب نشده'; $('sub').textContent = 'یه آهنگ از پلی‌لیست انتخاب کن'; $('lyr').classList.add('hidden'); setCover(null, '');
   tab('play'); renderTop(); renderList(); renderChat(); go('room');
   loadLibrary();
   if (r.mode === 'manual'){
-    if (isHost){ status('اتاق دستی: دکمه‌ی + بالای صفحه رو بزن تا دعوت‌نامه بسازی.'); ++gen; }
+    if (isHost){ status('اتاق دستی: برای دوستی که وی‌پی‌ان نداره، دکمه‌ی + بالای صفحه رو بزن.'); startHost(); }
     else if (pre) startManualGuest(pre);
-    else { status('این اتاق دستیه؛ از سازنده یه دعوت‌نامه‌ی جدید بگیر.'); openMan('guest'); }
+    else { status('در حال تلاش برای اتصال خودکار؛ اگه نشد، دعوت‌نامه‌ی جدید لازمه.'); startGuest(); openMan('guest'); }
   } else isHost ? startHost() : startGuest();
 }
-$('rBack').onclick = () => { leaveNet(); renderHome(); go('home'); };
+$('rBack').onclick = () => { leaveNet(); sv('dm-last', null); renderHome(); go('home'); };
 $('rInfo').onclick = () => { if (room.mode !== 'manual' && navigator.clipboard) navigator.clipboard.writeText(room.id).then(() => status('کد اتاق کپی شد: ' + room.id)).catch(() => {}); };
 
 function renderTop(){
@@ -396,15 +399,22 @@ const busy = () => [...(isHost ? conns.values() : [hostConn])].some(c => c && c.
 const bcMembers = () => { bc({t:'members', list: members}); renderTop(); };
 
 async function startHost(){
-  const g = ++gen; status('در حال راه‌اندازی اتاق…');
-  if (!(await window.peerReady)) return status('کتابخانه‌ی اتصال لود نشد. اینترنت یا VPN رو چک کن.');
+  const g = ++gen; stq('در حال راه‌اندازی اتاق…');
+  if (!(await window.peerReady)) return stq('کتابخانه‌ی اتصال لود نشد. اینترنت یا VPN رو چک کن.');
   if (g !== gen) return;
   peer = new Peer('dm2-' + room.id, ICE);
-  peer.on('open', () => { if (g === gen) status(''); });
-  peer.on('error', e => { if (g === gen) status(e.type === 'unavailable-id' ? 'این اتاق روی دستگاه یا تب دیگه‌ای باز شده. اونو ببند و دوباره وارد شو.' : 'خطا: ' + e.type); });
-  peer.on('disconnected', () => { if (g === gen && peer && !peer.destroyed) peer.reconnect(); });
-  peer.on('connection', c => {
+  peer.on('open', () => { if (g === gen) stq(''); });
+  peer.on('error', e => {
     if (g !== gen) return;
+    if (e.type === 'unavailable-id'){
+      if (++hostTries <= 12){ stq('در حال بازگردوندن اتاق…'); try { peer.destroy(); } catch(x){} setTimeout(() => { if (g === gen) startHost(); }, 3000); }
+      else stq('این اتاق روی دستگاه یا تب دیگه‌ای باز شده. اونو ببند و دوباره وارد شو.');
+    } else stq('خطا: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (g === gen && peer && !peer.destroyed) peer.reconnect(); });
+  peer.on('connection', c0 => {
+    if (g !== gen) return;
+    const c = wrapPeer(c0);
     c.on('open', () => conns.set(c.peer, c));
     c.on('data', m => onData(m, c));
     c.on('close', () => { if (g === gen) dropConn(c); });
@@ -419,28 +429,37 @@ function dropConn(c){
 }
 
 async function startGuest(){
-  const g = ++gen; status('در حال اتصال به اتاق…');
-  if (!(await window.peerReady)) return status('کتابخانه‌ی اتصال لود نشد. اینترنت یا VPN رو چک کن.');
+  const g = ++gen; stq('در حال اتصال به اتاق…');
+  if (!(await window.peerReady)) return stq('کتابخانه‌ی اتصال لود نشد. اینترنت یا VPN رو چک کن.');
   if (g !== gen) return;
   try { peer && peer.destroy(); } catch(e){}
   peer = new Peer(undefined, ICE);
   let opened = false;
-  const retry = ms => { if (left || ++tries > 15) return status('وصل نشد. مطمئن شو سازنده‌ی اتاق آنلاینه و دوباره وارد اتاق شو.'); setTimeout(() => { if (g === gen && !left) startGuest(); }, ms); };
-  const t = setTimeout(() => { if (g === gen && !opened){ status('هنوز وصل نشد… سازنده‌ی اتاق آنلاینه؟ دوباره تلاش می‌کنم.'); retry(1500); } }, 22000);
+  const retry = ms => { if (left || ++tries > 15) return stq('وصل نشد. مطمئن شو سازنده‌ی اتاق آنلاینه و دوباره وارد اتاق شو.'); setTimeout(() => { if (g === gen && !left) startGuest(); }, ms); };
+  const t = setTimeout(() => { if (g === gen && !opened){ stq('هنوز وصل نشد… سازنده‌ی اتاق آنلاینه؟ دوباره تلاش می‌کنم.'); retry(1500); } }, 22000);
   peer.on('open', () => {
     if (g !== gen) return;
-    const c = peer.connect('dm2-' + room.id, {reliable: true}); hostConn = c;
-    c.on('open', () => { opened = true; tries = 0; clearTimeout(t); status(''); c.send({t:'hello', u: me}); });
+    const c = wrapPeer(peer.connect('dm2-' + room.id, {reliable: true, serialization: 'raw'})); hostConn = c;
+    c.on('open', () => { opened = true; tries = 0; clearTimeout(t); stq(''); c.send({t:'hello', u: me}); });
     c.on('data', m => onData(m, c));
-    c.on('close', () => { if (g === gen && !left){ clearTimeout(t); status('ارتباط قطع شد. در حال اتصال دوباره…'); retry(2500); } });
+    c.on('close', () => { if (g === gen && !left){ clearTimeout(t); stq('ارتباط قطع شد. در حال اتصال دوباره…'); retry(2500); } });
     c.on('error', () => {});
   });
-  peer.on('error', e => { if (g !== gen) return; clearTimeout(t); status(e.type === 'peer-unavailable' ? 'سازنده‌ی اتاق الان آنلاین نیست. دوباره تلاش می‌کنم…' : 'خطا: ' + e.type); retry(5000); });
+  peer.on('error', e => { if (g !== gen) return; clearTimeout(t); stq(e.type === 'peer-unavailable' ? 'سازنده‌ی اتاق الان آنلاین نیست. دوباره تلاش می‌کنم…' : 'خطا: ' + e.type); retry(5000); });
 }
 
 /* ---------- پیام‌ها ---------- */
 const mimes = new Map(), mb = x => (x / 1048576).toFixed(1);
 let pend = null;
+const byKey = new Map(), outbox = []; let pp = {}, hostTries = 0, lastRx = Date.now();
+const haveId = id => blobUrls.has(id) || byKey.has((allTracks().find(x => x.id === id) || {}).key);
+function ownerProg(){
+  if (started || !cur || ownerOf(cur) !== me.uid) return;
+  const tr = allTracks().find(x => x.id === cur) || {}, others = members.filter(x => x.uid !== me.uid);
+  if (!others.length) return;
+  const pct = Math.min(...others.map(x => pp[x.uid] || 0));
+  prog((sending.size ? 'در حال ارسال «' : 'منتظر آماده شدن بقیه برای «') + (tr.name || '') + '»', pct, others.map(x => x.name + ' ' + ((pp[x.uid] || 0) >= 100 ? '✓' : (pp[x.uid] || 0) + '٪')).join(' · '));
+}
 function prog(txt, pct, sub){
   const p = $('prog'); if (txt == null) return p.classList.add('hidden');
   p.classList.remove('hidden'); p.classList.toggle('ind', pct == null);
@@ -448,13 +467,14 @@ function prog(txt, pct, sub){
 }
 function sendSync(c){
   c.send({t:'members', list: members});
-  Object.keys(tracksBy).forEach(k => c.send({t:'tracks', u: k, list: tracksBy[k].map(({id, name}) => ({id, name}))}));
+  Object.keys(tracksBy).forEach(k => c.send({t:'tracks', u: k, list: tracksBy[k].map(({id, name, key}) => ({id, name, key}))}));
   c.send({t:'history', list: chat.slice(-30)});
 }
-function announce(){ const mine = tracksBy[me.uid]; if (mine && mine.length) bc({t:'tracks', list: mine.map(({id, name}) => ({id, name}))}); }
+function announce(){ const mine = tracksBy[me.uid]; if (mine && mine.length) bc({t:'tracks', list: mine.map(({id, name, key}) => ({id, name, key}))}); }
 function onData(m, c){
   if (!m || !m.t) return;
-  if (isHost && m.t !== 'hello' && m.t !== 'resync') conns.forEach(x => { if (x !== c && x.open) x.send(m); });
+  lastRx = Date.now(); if (c) c.rx = lastRx;
+  if (isHost && m.t !== 'hello' && m.t !== 'resync' && m.t !== 'ping') conns.forEach(x => { if (x !== c && x.open) x.send(m); });
   switch (m.t){
     case 'hello': {
       const u = m.u; if (!u || u.uid === me.uid) return;
@@ -472,20 +492,21 @@ function onData(m, c){
         room.name = m.room.name; room.color = m.room.color; room.id = m.room.id || room.id; room.mode = m.room.mode || room.mode; chat = ld('dm-chat-' + room.id, chat); renderTop();
         const i = rooms.findIndex(r => r.id === room.id);
         if (i < 0){ delete room.tmp; rooms.push(room); } else rooms[i] = Object.assign(rooms[i], {name: room.name, color: room.color});
-        sv('dm-rooms', rooms); announce();
+        sv('dm-rooms', rooms); announce(); outbox.splice(0).forEach(bc); if (manMode === 'guest') $('manM').classList.add('hidden'); updNet();
       } break;
     case 'members':
       members = m.list; Object.keys(tracksBy).forEach(k => { if (!members.some(x => x.uid === k)) delete tracksBy[k]; });
       renderTop(); renderList(); break;
     case 'tracks':
-      if (m.u !== me.uid){ tracksBy[m.u] = m.list.map(t => ({id: t.id, name: t.name, owner: m.u})); renderList(); }
+      if (m.u !== me.uid){ tracksBy[m.u] = m.list.map(t => ({id: t.id, name: t.name, key: t.key, owner: m.u})); renderList(); }
       if (pend && ownerOf(pend.id)){ const p = pend; pend = null; handleSelect(p.id, p.t); }
       break;
     case 'select': handleSelect(m.id, m.tok); break;
-    case 'file-start': if (!blobUrls.has(m.id) && (!m.to || m.to === me.uid)) inbox[m.id] = {parts: [], got: 0, size: m.size, mime: m.mime, t0: performance.now()}; break;
+    case 'file-start': if (!haveId(m.id) && (!m.to || m.to === me.uid)) inbox[m.id] = {parts: [], got: 0, size: m.size, mime: m.mime, t0: performance.now()}; break;
     case 'chunk': {
       const b = inbox[m.id]; if (!b) break;
       b.parts.push(m.data); b.got += m.data.byteLength;
+      const now = performance.now(); if (m.id === cur && now - (b.lp || 0) > 400){ b.lp = now; bc({t:'prog', tok, pct: Math.round(b.got / b.size * 100)}); }
       if (m.id === cur || dl.has(m.id)){
         const tr = allTracks().find(x => x.id === cur) || {}, sp = b.got / Math.max((performance.now() - b.t0) / 1000, .2);
         prog('در حال دریافت «' + (tr.name || '') + '» از ' + nameOf(tr.owner), Math.round(b.got / b.size * 100),
@@ -495,14 +516,18 @@ function onData(m, c){
     }
     case 'file-end': {
       const b = inbox[m.id]; if (!b) break;
-      blobUrls.set(m.id, URL.createObjectURL(new Blob(b.parts, {type: b.mime || 'audio/mpeg'}))); mimes.set(m.id, b.mime); delete inbox[m.id];
+      const blob = new Blob(b.parts, {type: b.mime || 'audio/mpeg'}), url = URL.createObjectURL(blob), trk = allTracks().find(x => x.id === m.id);
+      blobUrls.set(m.id, url); mimes.set(m.id, b.mime); delete inbox[m.id];
+      if (trk && trk.key){ byKey.set(trk.key, url); dbp('readwrite', s => s.put({blob}, trk.key), 'cache'); }
       if (m.id === cur){ a.src = blobUrls.get(m.id); coverFor(m.id); prog('آماده‌ست؛ منتظر بقیه…', null); bc({t:'ready', tok}); }
       if (dl.has(m.id)){ dl.delete(m.id); const t = allTracks().find(x => x.id === m.id); if (t) saveBlob(t); if (m.id !== cur) prog(null); }
       break;
     }
+    case 'ping': break;
+    case 'prog': if (m.tok === tok && ownerOf(cur) === me.uid){ pp[m.u] = m.pct; ownerProg(); } break;
     case 'dlreq': if (ownerOf(m.id) === me.uid && !sending.has(m.id)) sendFile(m.id, m.u); break;
     case 'need': if (m.tok === tok && ownerOf(cur) === me.uid && !sending.has(cur)) sendFile(cur); break;
-    case 'ready': if (m.tok === tok && ownerOf(cur) === me.uid){ readySet.add(m.u); tryStart(); } break;
+    case 'ready': if (m.tok === tok && ownerOf(cur) === me.uid){ readySet.add(m.u); pp[m.u] = 100; tryStart(); } break;
     case 'state':
       if (a.getAttribute('src')){ a.currentTime = m.time; if (m.playing){ a.play().catch(() => {}); prog(null); status(''); } else a.pause(); } break;
     case 'chat': addChat(m); break;
@@ -518,14 +543,14 @@ $('btnAdd').onclick = () => $('files').click();
 $('files').onchange = e => addFiles(e.target.files);
 ['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' && room && !$('room').classList.contains('hidden')) addFiles(e.dataTransfer.files); }));
 const mineKeys = new Map();
-const idb = new Promise(res => { try { const r = indexedDB.open('dm', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
-const dbp = (mode, fn) => idb.then(d => d && new Promise(res => { try { const t = d.transaction('songs', mode), r = fn(t.objectStore('songs')); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(null); } catch(e){ res(null); } }));
+const idb = new Promise(res => { try { const r = indexedDB.open('dm', 2); r.onupgradeneeded = () => { const d = r.result; ['songs', 'cache'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
+const dbp = (mode, fn, st = 'songs') => idb.then(d => d && new Promise(res => { try { const t = d.transaction(st, mode), r = fn(t.objectStore(st)); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(null); } catch(e){ res(null); } }));
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 function addLocal(f, key){
   if ([...mineKeys.values()].includes(key)) return false;
   const mine = tracksBy[me.uid] = tracksBy[me.uid] || [], id = me.uid + '-' + (n++);
   localFiles.set(id, f); blobUrls.set(id, URL.createObjectURL(f)); mineKeys.set(id, key);
-  mine.push({id, name: f.name.replace(/\.[^.]+$/, ''), owner: me.uid}); return true;
+  mine.push({id, name: f.name.replace(/\.[^.]+$/, ''), owner: me.uid, key}); return true;
 }
 function addFiles(list){
   let c = 0;
@@ -548,7 +573,7 @@ function removeSong(t){
   [localFiles, blobUrls, mineKeys].forEach(m => m.delete(t.id));
   tracksBy[me.uid] = (tracksBy[me.uid] || []).filter(x => x.id !== t.id);
   if (cur === t.id){ a.pause(); a.removeAttribute('src'); cur = null; $('now').textContent = 'آهنگی انتخاب نشده'; }
-  renderList(); bc({t:'tracks', list: tracksBy[me.uid].map(({id, name}) => ({id, name}))});
+  renderList(); bc({t:'tracks', list: tracksBy[me.uid].map(({id, name, key}) => ({id, name, key}))});
 }
 function cleanName(s){ return s.replace(/_+/g, ' ').replace(/\(.*?\)|\[.*?\]/g, '').replace(/\s+/g, ' ').trim(); }
 const key = s => cleanName(s).toLowerCase();
@@ -632,7 +657,7 @@ async function coverFor(id){
 /* ---------- انتخاب و همگام‌سازی ---------- */
 function select(id){ const t = me.uid + Date.now(); bc({t:'select', id, tok: t}); handleSelect(id, t); }
 function handleSelect(id, t){
-  a.pause(); cur = id; tok = t; readySet = new Set(); started = false; renderList();
+  a.pause(); cur = id; tok = t; readySet = new Set(); pp = {}; started = false; renderList();
   const tr = allTracks().find(x => x.id === id);
   if (!tr){
     pend = {id, t}; prog('در حال همگام‌سازی لیست آهنگ‌ها…', null); if (!isHost) bc({t:'resync'});
@@ -642,15 +667,26 @@ function handleSelect(id, t){
   pend = null; coverFor(id);
   $('now').textContent = tr.name; $('sub').textContent = tr.owner === me.uid ? 'از گوشی تو' : 'از طرف ' + nameOf(tr.owner);
   $('lyr').classList.remove('hidden'); setMeta(tr.name);
+  lyrLines = null; lyrIdx = -1; $('lyrBox').classList.add('hidden'); if (lyrOn) loadLyrics();
   if (tr.owner === me.uid){ a.src = blobUrls.get(id); tryStart(); }
-  else if (blobUrls.has(id)){ a.src = blobUrls.get(id); prog('آماده‌ست؛ منتظر بقیه…', null); bc({t:'ready', tok: t}); }
-  else { a.removeAttribute('src'); prog('در حال دریافت «' + tr.name + '»…', 0, 'منتظر شروع ارسال از ' + nameOf(tr.owner)); bc({t:'need', tok: t}); }
+  else {
+    const ready = u => { blobUrls.set(id, u); a.src = u; prog('آماده‌ست؛ منتظر بقیه…', null); bc({t:'ready', tok: t}); }, have = blobUrls.get(id) || byKey.get(tr.key);
+    if (have) ready(have);
+    else {
+      a.removeAttribute('src'); prog('در حال بررسی حافظه‌ی گوشی…', null);
+      dbp('readonly', s => s.get(tr.key), 'cache').then(row => {
+        if (tok !== t) return;
+        if (row && row.blob){ const u = URL.createObjectURL(row.blob); byKey.set(tr.key, u); ready(u); }
+        else { prog('در حال دریافت «' + tr.name + '»…', 0, 'منتظر شروع ارسال از ' + nameOf(tr.owner)); bc({t:'need', tok: t}); }
+      });
+    }
+  }
 }
 function tryStart(){
   if (!cur || started || ownerOf(cur) !== me.uid || !a.getAttribute('src')) return;
   const need = members.length - 1;
   if (readySet.size >= need){ started = true; prog(null); status(''); a.currentTime = 0; a.play().catch(() => {}); bc({t:'state', playing: true, time: 0}); }
-  else if (!sending.size) prog('منتظر آماده شدن بقیه…', null, readySet.size + ' از ' + need + ' نفر آماده‌ان');
+  else ownerProg();
 }
 async function sendFile(id, to){
   sending.add(id); const f = localFiles.get(id), buf = await f.arrayBuffer(), CH = 65536, tr = allTracks().find(x => x.id === id) || {};
@@ -659,7 +695,7 @@ async function sendFile(id, to){
     if (!to && cur !== id){ sending.delete(id); return; }
     while (busy()) await sleep(15);
     bc({t:'chunk', id, data: buf.slice(i, i + CH)});
-    if (k % 4 === 0){ if (!to) prog('در حال ارسال «' + (tr.name || '') + '» به بقیه', Math.round(i / buf.byteLength * 100), mb(i) + ' از ' + mb(buf.byteLength) + ' مگابایت'); await sleep(0); }
+    if (k % 4 === 0){ if (!to) ownerProg(); await sleep(0); }
   }
   bc({t:'file-end', id}); sending.delete(id); if (!to) tryStart();
 }
@@ -678,24 +714,35 @@ $('pp').onclick = toggle; $('next').onclick = () => step(1); $('prev').onclick =
 let drag = false;
 $('seek').oninput = () => drag = true;
 $('seek').onchange = e => { drag = false; if (!a.duration) return; a.currentTime = e.target.value / 100 * a.duration; bc({t:'state', playing: !a.paused, time: a.currentTime}); };
-a.ontimeupdate = () => { if (!drag && a.duration) $('seek').value = a.currentTime / a.duration * 100; $('tNow').textContent = fmt(a.currentTime); $('tAll').textContent = fmt(a.duration); };
+a.ontimeupdate = () => { if (!drag && a.duration) $('seek').value = a.currentTime / a.duration * 100; $('tNow').textContent = fmt(a.currentTime); $('tAll').textContent = fmt(a.duration); lyrTick(); };
 a.onplay = () => { $('pp').innerHTML = I.pause; $('stage').classList.add('playing'); };
 a.onpause = () => { $('pp').innerHTML = I.play; $('stage').classList.remove('playing'); };
 a.onended = () => { if (isHost) step(1); };
 a.onerror = () => { if (a.getAttribute('src')) status('این آهنگ پخش نشد (فرمت پشتیبانی نمی‌شه).'); };
-$('lyrX').onclick = () => $('lyrM').classList.add('hidden');
-$('lyrM').onclick = e => { if (e.target === $('lyrM')) $('lyrM').classList.add('hidden'); };
-$('lyr').onclick = async () => {
-  const t = allTracks().find(x => x.id === cur); if (!t) return;
-  const B = $('lyrB'), S = $('lyrS');
-  $('lyrT').textContent = t.name; B.textContent = 'در حال پیدا کردن متن آهنگ…'; S.textContent = ''; $('lyrM').classList.remove('hidden');
+let lyrOn = false, lyrLines = null, lyrIdx = -1, lyrFor = null;
+function parseLrc(t){ const o = []; t.split('\n').forEach(l => { const m = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(l.trim()); if (m && m[3]) o.push({t: +m[1] * 60 + +m[2], x: m[3]}); }); return o; }
+async function loadLyrics(){
+  const t = allTracks().find(x => x.id === cur), B = $('lyrBox'); if (!t) return;
+  lyrFor = t.id; lyrLines = null; lyrIdx = -1; B.classList.remove('hidden'); B.textContent = 'در حال پیدا کردن متن آهنگ…';
   try {
-    const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(cleanName(t.name)));
-    const hit = (await r.json()).find(x => x.plainLyrics);
-    if (hit){ B.textContent = hit.plainLyrics; S.textContent = hit.trackName + ' · ' + hit.artistName + ' — منبع: LRCLIB'; return; }
-    B.textContent = 'متنی برای این آهنگ پیدا نشد. (برای بعضی آهنگ‌ها، به‌خصوص آهنگ‌های جدید یا فارسی، متن در دسترس نیست.)';
-  } catch(e){ B.textContent = 'اتصال به منبع متن آهنگ برقرار نشد. اینترنت یا VPN رو چک کن.'; }
-};
+    const j = await (await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(cleanName(t.name)))).json();
+    if (lyrFor !== t.id) return;
+    const hit = j.find(x => x.syncedLyrics) || j.find(x => x.plainLyrics); B.innerHTML = '';
+    if (hit && hit.syncedLyrics){ lyrLines = parseLrc(hit.syncedLyrics); lyrLines.forEach(l => { const d = document.createElement('div'); d.className = 'ln'; d.textContent = l.x; B.appendChild(d); }); }
+    else if (hit){
+      const n = document.createElement('small'); n.className = 'chip'; n.textContent = 'برای این آهنگ متن هم‌زمان (خط‌به‌خط) موجود نیست.';
+      const d = document.createElement('div'); d.className = 'ln'; d.style.whiteSpace = 'pre-wrap'; d.textContent = hit.plainLyrics; B.append(n, d);
+    } else B.textContent = 'متنی برای این آهنگ پیدا نشد. (برای بعضی آهنگ‌ها، به‌خصوص فارسی و جدید، متن در دسترس نیست.)';
+  } catch(e){ if (lyrFor === t.id) B.textContent = 'اتصال به منبع متن آهنگ برقرار نشد. اینترنت یا VPN رو چک کن.'; }
+}
+$('lyr').onclick = () => { lyrOn = !lyrOn; $('lyr').style.opacity = lyrOn ? 1 : .75; if (lyrOn) loadLyrics(); else $('lyrBox').classList.add('hidden'); };
+function lyrTick(){
+  if (!lyrLines || !lyrLines.length) return;
+  const ct = a.currentTime + .25; let i = -1; while (i + 1 < lyrLines.length && lyrLines[i + 1].t <= ct) i++;
+  if (i === lyrIdx) return; lyrIdx = i;
+  const B = $('lyrBox'), ch = B.children; for (let k = 0; k < ch.length; k++) ch[k].classList.toggle('on', k === i);
+  if (i >= 0 && ch[i]) B.scrollTop = ch[i].offsetTop - B.clientHeight / 2 + ch[i].clientHeight / 2;
+}
 function setMeta(title){
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({title, artist: 'DreamMedia'});
@@ -725,7 +772,8 @@ function addChat(m){
 }
 function sendChat(){
   const text = $('cIn').value.trim(); if (!text) return;
-  const m = {t:'chat', name: me.name, text, ts: Date.now()}; bc(m); addChat(m); $('cIn').value = '';
+  const m = {t:'chat', name: me.name, text, ts: Date.now(), u: me.uid}; addChat(m); $('cIn').value = '';
+  if (isHost || (hostConn && hostConn.open)) bc(m); else { outbox.push(m); updNet(); }
 }
 $('cSend').onclick = sendChat;
 $('cIn').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
@@ -744,26 +792,59 @@ const gathered = pc => new Promise(res => {
   const t = setTimeout(res, 4000);
   pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete'){ clearTimeout(t); res(); } });
 });
+const enc = new TextEncoder(), dec = new TextDecoder();
+function frame(m){
+  if (m.t === 'chunk'){ const ib = enc.encode(m.id), d = new Uint8Array(m.data), o = new Uint8Array(1 + ib.length + d.length); o[0] = ib.length; o.set(ib, 1); o.set(d, 1 + ib.length); return o.buffer; }
+  return JSON.stringify(m);
+}
+function unframe(d){
+  if (typeof d === 'string') return JSON.parse(d);
+  const u = new Uint8Array(d), l = u[0]; return {t:'chunk', id: dec.decode(u.slice(1, 1 + l)), data: u.slice(1 + l).buffer};
+}
+function wrapPeer(c){
+  const h = {_e: {}, peer: c.peer, get open(){ return c.open; }, get dataChannel(){ return c.dataChannel; }};
+  h.on = (e, f) => { h._e[e] = f; if (e === 'open' && c.open) f(); };
+  h.send = m => { if (c.open) c.send(frame(m)); };
+  h.close = () => { try { c.close(); } catch(e){} };
+  c.on('open', () => h._e.open && h._e.open());
+  c.on('data', d => { try { h._e.data && h._e.data(unframe(d)); } catch(e){} });
+  c.on('close', () => h._e.close && h._e.close());
+  c.on('error', e => h._e.error && h._e.error(e));
+  return h;
+}
 function mkConn(pc, dc){
   const h = {open: false, peer: 'm' + rid(), dataChannel: dc, _e: {}}, em = (e, x) => h._e[e] && h._e[e](x);
   h.on = (e, f) => { h._e[e] = f; if (e === 'open' && h.open) f(); };
-  h.send = m => {
-    if (dc.readyState !== 'open') return;
-    if (m.t === 'chunk'){ const ib = new TextEncoder().encode(m.id), d = new Uint8Array(m.data), o = new Uint8Array(1 + ib.length + d.length); o[0] = ib.length; o.set(ib, 1); o.set(d, 1 + ib.length); dc.send(o.buffer); }
-    else dc.send(JSON.stringify(m));
-  };
+  h.send = m => { if (dc.readyState === 'open') dc.send(frame(m)); };
   h.close = () => { try { dc.close(); pc.close(); } catch(e){} };
   dc.binaryType = 'arraybuffer';
   dc.onopen = () => { h.open = true; em('open'); };
   dc.onclose = () => { if (h.open){ h.open = false; em('close'); } };
-  dc.onmessage = ev => {
-    if (typeof ev.data === 'string') return em('data', JSON.parse(ev.data));
-    const u = new Uint8Array(ev.data), l = u[0]; em('data', {t:'chunk', id: new TextDecoder().decode(u.slice(1, 1 + l)), data: u.slice(1 + l).buffer});
-  };
+  dc.onmessage = ev => { try { em('data', unframe(ev.data)); } catch(e){} };
   pc.onconnectionstatechange = () => { if (['failed', 'closed', 'disconnected'].includes(pc.connectionState) && h.open){ h.open = false; em('close'); } };
   if (dc.readyState === 'open'){ h.open = true; setTimeout(() => em('open')); }
   return h;
 }
+function updNet(){
+  const el = $('cst'); if (!el) return;
+  const ok = isHost || (hostConn && hostConn.open);
+  el.textContent = ok ? '● متصل به اتاق' : '○ قطع شده · پیام‌ها بعد از وصل شدن فرستاده می‌شن';
+  el.style.color = ok ? '#2eb872' : '#e5484d';
+}
+setInterval(() => {
+  if (!room || left) return;
+  const now = Date.now(); updNet();
+  if (isHost){ conns.forEach(c => { if (c.open) c.send({t:'ping'}); if (c.rx && now - c.rx > 30000) c.close(); }); }
+  else if (hostConn){ if (hostConn.open) hostConn.send({t:'ping'}); if (now - lastRx > 30000){ stq('ارتباط ضعیف شد؛ دوباره وصل می‌شم…'); lastRx = now; hostConn.close(); } }
+}, 8000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !room || left) return;
+  lastRx = Date.now();
+  if (isHost){ if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); }
+  else if (!hostConn || !hostConn.open) startGuest();
+  else hostConn.send({t:'ping'});
+});
+
 function openMan(mode){
   manMode = mode; const host = mode === 'host';
   $('manM').classList.remove('hidden'); $('mS').textContent = ''; $('mIn').value = ''; $('mOut').value = '';
@@ -810,7 +891,7 @@ function startManualGuest(c){
 }
 
 /* ---------- شروع ---------- */
-if (me){ me.id = me.id || me.uid || rid(); me.uid = me.id + '_' + rid().slice(0, 4); renderHome(); go('home'); } else openProfile();
+if (me){ me.id = me.id || me.uid || rid(); me.uid = me.id + '_' + rid().slice(0, 4); renderHome(); go('home'); const last = rooms.find(r => r.id === ld('dm-last', null)); if (last && (last.host || last.mode !== 'manual')) enterRoom(last); } else openProfile();
 </script>
 </body>
 </html>
